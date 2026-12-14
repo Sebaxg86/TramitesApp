@@ -208,10 +208,22 @@ sudo /opt/tramites-certbot/bin/certbot renew --dry-run --cert-name tramites-ip
 
 ### Publicar o actualizar
 
+Para publicar cambios desde tu Mac, ejecuta el script en la raíz del repositorio. Compila React en local, sube los archivos con `rsync` e instala las dependencias del backend en OCI. La API usa el `.env` que ya existe en `~/TramitesApp/backend/`.
+
+```sh
+./deploy.sh
+./deploy.sh --solo-frontend
+./deploy.sh --dry-run
+```
+
+`--solo-frontend` publica los cambios de interfaz sin reiniciar PM2. `--dry-run` compila el frontend y muestra lo que transmitiría `rsync`, sin publicar. El script usa la llave de la instancia en `~/Desktop/Fullstack/instances/fullstack/ssh_keys/private/fss.key`. Si la guardas en otro lugar, indica su ruta con `OCI_SSH_KEY`.
+
+El script puede publicar los cambios locales antes de subirlos a GitHub. Deja cada carga en `~/.tramites-deploy/`, verifica la API y la página por HTTPS y conserva la versión anterior para restaurarla si falla la publicación.
+
+Para la primera publicación manual en una instancia recién preparada, compila y copia el frontend desde el checkout de OCI.
+
 ```sh
 cd ~/TramitesApp
-git pull --ff-only
-npm ci --omit=dev --prefix backend
 npm ci --prefix frontend
 npm run build --prefix frontend
 sudo install -d -m 0755 /var/www/tramites
@@ -219,10 +231,7 @@ sudo cp -a frontend/dist/assets /var/www/tramites/
 sudo install -m 0644 frontend/dist/index.html /var/www/tramites/index.html.new
 sudo mv /var/www/tramites/index.html.new /var/www/tramites/index.html
 sudo restorecon -R /var/www/tramites
-pm2 restart tramites-api
-pm2 save
 sudo nginx -t
-sudo systemctl reload nginx
 pm2 status
 curl -fsS https://129.213.135.71/api/health
 ```
