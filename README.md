@@ -21,6 +21,16 @@ npm run dev
 
 Abre `http://127.0.0.1:3000/api/health` para comprobar que arrancó la API.
 
+### Cargar fichas de ejemplo
+
+Con MongoDB corriendo y `MONGODB_URI` configurada en `backend/.env`, ejecuta este comando desde la raíz del repositorio.
+
+```sh
+npm run seed --prefix backend
+```
+
+El script carga seis fichas ficticias de Torreón, Gómez Palacio y Lerdo. Si una ficha de ejemplo ya existe, conserva sus datos. El comando imprime cuántas fichas agregó y cuántas encontró.
+
 ## Frontend en local
 
 Con el backend en ejecución, abre otra terminal en la raíz del repositorio:
