@@ -21,6 +21,21 @@ npm run dev
 
 Abre `http://127.0.0.1:3000/api/health` para comprobar que arrancó la API.
 
+## Frontend en local
+
+Con el backend en ejecución, abre otra terminal en la raíz del repositorio:
+
+```sh
+cd frontend
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+Abre `http://localhost:5173`. Vite envía las peticiones de `/api` al backend local. En producción, el navegador conserva la ruta `/api` y Nginx debe dirigirla al backend y servir `index.html` para las rutas de React.
+
+Para generar los archivos de publicación, ejecuta `npm run build` en `frontend`. El resultado queda en `frontend/dist/`.
+
 ## Cuentas
 
 El registro público crea cuentas con rol `usuario`. Para crear una cuenta `admin`, abre otra terminal en `backend`:
@@ -63,3 +78,7 @@ Ejemplo de ficha para `POST` o `PUT`:
 ```
 
 `descripcion` es opcional. `requisitos` debe contener al menos un texto y `costo` debe ser un número igual o mayor a cero. Las respuestas de error contienen `mensaje`.
+
+## Fotografía
+
+La portada usa una versión reducida de [Panorama of Torreón](https://commons.wikimedia.org/wiki/File:Panorama_of_Torre%C3%B3n.jpg), de Codas, con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). La vista de portada presenta la foto con un recorte y un degradado en CSS.
