@@ -1,0 +1,664 @@
+{
+  "info": {
+    "name": "TrámitesApp · Proyecto 16",
+    "description": "API de la guía de trámites municipales. La carpeta Consultas públicas se puede ejecutar de inmediato. Para el flujo de usuario y administrador, configura usuarioPassword y adminPassword con las credenciales de prueba entregadas por privado. Ejecuta esa carpeta en orden. Crea una ficha temporal y la elimina al final.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://129.213.135.71",
+      "type": "string"
+    },
+    {
+      "key": "municipio",
+      "value": "Torreón",
+      "type": "string"
+    },
+    {
+      "key": "dependencia",
+      "value": "Tesorería Municipal",
+      "type": "string"
+    },
+    {
+      "key": "usuarioCorreo",
+      "value": "demo.usuario@example.test",
+      "type": "string"
+    },
+    {
+      "key": "usuarioPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminCorreo",
+      "value": "demo.admin@example.test",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenUsuario",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "nombrePrueba",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tramiteId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Consultas públicas",
+      "item": [
+        {
+          "name": "Estado de la API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('La API responde', () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Catálogos de filtros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Municipios y dependencias disponibles', () => {",
+                  "  const catalogos = pm.response.json();",
+                  "  pm.expect(catalogos.municipios).to.be.an('array').and.not.empty;",
+                  "  pm.expect(catalogos.dependencias).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites/catalogos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tramites",
+                "catalogos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar trámites",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El listado es un arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tramites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filtrar por municipio y dependencia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Todas las fichas coinciden con ambos filtros', () => {",
+                  "  const municipio = pm.variables.get('municipio');",
+                  "  const dependencia = pm.variables.get('dependencia');",
+                  "  const tramites = pm.response.json();",
+                  "  pm.expect(tramites).to.be.an('array');",
+                  "  pm.expect(tramites.every(ficha => ficha.municipio === municipio && ficha.dependencia === dependencia)).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites?municipio={{municipio}}&dependencia={{dependencia}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tramites"
+              ],
+              "query": [
+                {
+                  "key": "municipio",
+                  "value": "{{municipio}}"
+                },
+                {
+                  "key": "dependencia",
+                  "value": "{{dependencia}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Flujo con usuario y administrador",
+      "description": "Ejecuta estas peticiones en orden. Los inicios de sesión guardan los JWT. El alta guarda el ID de la ficha de prueba. Las peticiones de edición y borrado usan ese mismo ID.",
+      "item": [
+        {
+          "name": "Iniciar sesión como usuario",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenUsuario', '');",
+                  "pm.variables.set('datosLogin', JSON.stringify({",
+                  "  correo: pm.variables.get('usuarioCorreo'),",
+                  "  password: pm.variables.get('usuarioPassword')",
+                  "}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const sesion = pm.response.json();",
+                  "  pm.test('Rol usuario y JWT recibido', () => {",
+                  "    pm.expect(sesion.usuario.rol).to.eql('usuario');",
+                  "    pm.expect(sesion.token).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "  if (sesion.usuario.rol === 'usuario' && sesion.token) pm.collectionVariables.set('tokenUsuario', sesion.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Lee las credenciales de las variables y guarda el JWT para las peticiones protegidas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{datosLogin}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Iniciar sesión como admin",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenAdmin', '');",
+                  "pm.variables.set('datosLogin', JSON.stringify({",
+                  "  correo: pm.variables.get('adminCorreo'),",
+                  "  password: pm.variables.get('adminPassword')",
+                  "}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "  const sesion = pm.response.json();",
+                  "  pm.test('Rol admin y JWT recibido', () => {",
+                  "    pm.expect(sesion.usuario.rol).to.eql('admin');",
+                  "    pm.expect(sesion.token).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "  if (sesion.usuario.rol === 'admin' && sesion.token) pm.collectionVariables.set('tokenAdmin', sesion.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Lee las credenciales de las variables y guarda el JWT para las peticiones protegidas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{datosLogin}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Dar de alta un trámite como usuario",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tramiteId', '');",
+                  "pm.collectionVariables.set('nombrePrueba', 'Ficha Postman ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  "  const tramite = pm.response.json();",
+                  "  pm.test('La ficha incluye su ID', () => pm.expect(tramite._id).to.match(/^[a-f0-9]{24}$/));",
+                  "  if (/^[a-f0-9]{24}$/.test(tramite._id)) pm.collectionVariables.set('tramiteId', tramite._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tramites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{nombrePrueba}}\",\n  \"municipio\": \"Torreón\",\n  \"dependencia\": \"Tesorería Municipal\",\n  \"requisitos\": [\n    \"Identificación oficial\",\n    \"Comprobante de domicilio\"\n  ],\n  \"costo\": 0,\n  \"descripcion\": \"Ficha temporal de la colección de Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar el detalle de la ficha de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El detalle corresponde a la ficha creada', () => {",
+                  "  pm.expect(pm.response.json()._id).to.eql(pm.variables.get('tramiteId'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tramites",
+                "{{tramiteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar la ficha como admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('El costo quedó en 120 MXN', () => pm.expect(pm.response.json().costo).to.eql(120));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tramites",
+                "{{tramiteId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{nombrePrueba}}\",\n  \"municipio\": \"Torreón\",\n  \"dependencia\": \"Tesorería Municipal\",\n  \"requisitos\": [\n    \"Identificación oficial\",\n    \"Comprobante de domicilio\"\n  ],\n  \"costo\": 120,\n  \"descripcion\": \"Ficha temporal de la colección de Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Comprobar que un usuario no puede eliminar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tramites",
+                "{{tramiteId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar la ficha de prueba como admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tramites",
+                "{{tramiteId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Confirmar que la ficha ya no existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "if (pm.response.code === 404) pm.collectionVariables.set('tramiteId', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tramites/{{tramiteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tramites",
+                "{{tramiteId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

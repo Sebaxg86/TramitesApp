@@ -92,6 +92,13 @@ Ejemplo de ficha para `POST` o `PUT`:
 
 `descripcion` es opcional. `requisitos` debe contener al menos un texto y `costo` debe ser un número igual o mayor a cero. Las respuestas de error contienen `mensaje`.
 
+## Probar la API con Postman
+
+Importa [TramitesApp.postman_collection.json](TramitesApp.postman_collection.json). La variable `baseUrl` apunta a OCI. Para probar en local, cámbiala a `http://127.0.0.1:3000`.
+
+- **Consultas públicas** prueba el estado de la API, los catálogos, el listado y los filtros combinados.
+- **Flujo con usuario y administrador** usa `usuarioCorreo`, `usuarioPassword`, `adminCorreo` y `adminPassword`. Usa las contraseñas de la entrega privada como valores locales de un entorno de Postman. Ejecuta la carpeta en orden. La colección guarda los JWT, crea y edita una ficha temporal, comprueba el `403` al borrarla como usuario y la elimina al final como administrador.
+
 ## Despliegue en OCI
 
 La aplicación está en [129.213.135.71](https://129.213.135.71/), en la instancia `fullstackserver` con Rocky Linux 9. La Security List permite SSH en el puerto 22 y HTTP en el 80. El grupo `tramites-https`, asociado a la VNIC de la instancia, permite HTTPS en el puerto 443. Node y MongoDB escuchan en `127.0.0.1` en los puertos `3000` y `27017`.
