@@ -94,7 +94,7 @@ Ejemplo de ficha para `POST` o `PUT`:
 
 ## Despliegue en OCI
 
-La aplicación está en [129.213.135.71](http://129.213.135.71/), en la instancia `fullstackserver` con Rocky Linux 9. La Security List permite SSH en el puerto 22 y HTTP en el 80. Node y MongoDB escuchan en `127.0.0.1` en los puertos `3000` y `27017`.
+La aplicación está en [129.213.135.71](https://129.213.135.71/), en la instancia `fullstackserver` con Rocky Linux 9. La Security List permite SSH en el puerto 22 y HTTP en el 80. El grupo `tramites-https`, asociado a la VNIC de la instancia, permite HTTPS en el puerto 443. Node y MongoDB escuchan en `127.0.0.1` en los puertos `3000` y `27017`.
 
 ### Preparar la instancia
 
@@ -116,7 +116,7 @@ mongosh --quiet --host 127.0.0.1 --eval 'db.runCommand({ ping: 1 })'
 git clone https://github.com/Sebaxg86/TramitesApp.git ~/TramitesApp
 ```
 
-Crea `~/TramitesApp/backend/.env` a partir de `.env.example`, genera un secreto con `openssl rand -hex 32` y cambia `CORS_ORIGIN` a `http://129.213.135.71`. Guarda ese archivo con permisos `600`.
+Crea `~/TramitesApp/backend/.env` a partir de `.env.example`, genera un secreto con `openssl rand -hex 32` y usa `https://129.213.135.71` para `CORS_ORIGIN` y `APP_URL`. Guarda ese archivo con permisos `600`. Deja `SMTP_HOST` y `SMTP_FROM` vacíos para copiar y compartir las invitaciones desde el panel.
 
 ```sh
 cd ~/TramitesApp/backend
@@ -126,20 +126,55 @@ sudo env PATH=/usr/local/bin:/usr/bin:/bin "$(command -v pm2)" startup systemd -
 pm2 save
 ```
 
-Configura `/etc/nginx/conf.d/tramites-app.conf`.
+### HTTPS y renovación
+
+Autoriza el servicio `https` en el firewall del servidor y conserva el servicio `http` para el desafío de Let’s Encrypt. Para la primera emisión, carga únicamente el bloque del puerto 80 en Nginx y crea el directorio `/var/www/tramites-acme/.well-known/acme-challenge`.
+
+```sh
+sudo dnf -y install python3.12 python3.12-pip
+sudo python3.12 -m venv /opt/tramites-certbot
+sudo /opt/tramites-certbot/bin/pip install 'certbot>=5.4,<6'
+sudo install -d /var/www/tramites-acme/.well-known/acme-challenge
+sudo restorecon -R /var/www/tramites-acme
+sudo /opt/tramites-certbot/bin/certbot certonly --webroot \
+  --webroot-path /var/www/tramites-acme --required-profile shortlived \
+  --ip-address 129.213.135.71 --cert-name tramites-ip
+```
+
+Una vez emitido el certificado, la configuración completa de `/etc/nginx/conf.d/tramites-app.conf` queda así.
 
 ```nginx
 server {
     listen 80;
-    server_name 129.213.135.71 localhost 127.0.0.1;
+    server_name 129.213.135.71;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/tramites-acme;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 308 https://129.213.135.71$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    server_name 129.213.135.71;
     root /var/www/tramites;
     index index.html;
+
+    ssl_certificate /etc/letsencrypt/live/tramites-ip/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/tramites-ip/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Referrer-Policy no-referrer always;
+    add_header X-Content-Type-Options nosniff always;
 
     location /api/ {
         proxy_pass http://127.0.0.1:3000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
@@ -156,9 +191,19 @@ server {
 ```sh
 sudo setsebool -P httpd_can_network_connect on
 sudo firewall-cmd --zone=public --add-service=http
+sudo firewall-cmd --zone=public --add-service=https
 sudo firewall-cmd --permanent --zone=public --add-service=http
+sudo firewall-cmd --permanent --zone=public --add-service=https
 sudo nginx -t
 sudo systemctl enable --now nginx
+sudo systemctl reload nginx
+```
+
+En la instancia, `tramites-certbot-renew.timer` revisa la renovación dos veces al día. El servicio `tramites-certbot-renew.service` ejecuta `certbot renew --quiet --cert-name tramites-ip` y recarga Nginx cuando se renueva el certificado. Comprueba ambas piezas con estos comandos.
+
+```sh
+systemctl list-timers tramites-certbot-renew.timer
+sudo /opt/tramites-certbot/bin/certbot renew --dry-run --cert-name tramites-ip
 ```
 
 ### Publicar o actualizar
@@ -179,13 +224,14 @@ pm2 save
 sudo nginx -t
 sudo systemctl reload nginx
 pm2 status
-curl -fsS http://129.213.135.71/api/health
+curl -fsS https://129.213.135.71/api/health
 ```
 
-Si el puerto 80 público falla, deja abierto este túnel y visita `http://localhost:8080`.
+Para diagnosticar HTTPS si falla el ingreso público, abre un túnel SSH y ejecuta `curl` desde otra terminal. `--connect-to` conserva la validación del certificado para la IP pública.
 
 ```sh
-ssh -i "$OCI_SSH_KEY" -N -L 8080:127.0.0.1:80 rocky@129.213.135.71
+ssh -i "$OCI_SSH_KEY" -N -L 8443:127.0.0.1:443 rocky@129.213.135.71
+curl -fsS --connect-to 129.213.135.71:443:127.0.0.1:8443 https://129.213.135.71/api/health
 ```
 
 ### Demo
