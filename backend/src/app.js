@@ -1,0 +1,22 @@
+import cors from 'cors';
+import express from 'express';
+import morgan from 'morgan';
+import { manejarError, rutaNoEncontrada } from './middleware/errores.js';
+import { tramites } from './routes/tramites.js';
+
+const app = express();
+
+app.disable('x-powered-by');
+app.use(morgan('tiny'));
+app.use(cors({ origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173' }));
+app.use(express.json({ limit: '32kb' }));
+
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true });
+});
+
+app.use('/api/tramites', tramites);
+app.use(rutaNoEncontrada);
+app.use(manejarError);
+
+export { app };
