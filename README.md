@@ -50,6 +50,16 @@ unset ADMIN_PASSWORD
 
 Usa un correo que aún no esté registrado. En el registro y el login se envían `correo` y `password` como JSON. El login devuelve `token` y `usuario`. Envía el token como `Authorization: Bearer <token>` en las rutas protegidas.
 
+### Invitar administradores
+
+Inicia sesión como administrador y abre **Usuarios**. Escribe el correo y elige **Generar invitación**. La persona invitada abre el enlace, elige su contraseña e inicia sesión. El enlace vence en 24 horas, se usa una sola vez y se invalida si generas otro para el mismo correo.
+
+Si el correo ya pertenece a un usuario, conserva su acceso normal hasta aceptar la invitación. Al aceptarla, la cuenta pasa a administrador y debe iniciar sesión con la nueva contraseña. El registro público siempre crea cuentas de usuario normal.
+
+Para compartir el enlace manualmente, copia el que aparece en el panel y envíalo por privado. Para enviarlo desde la aplicación, configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` y las credenciales `SMTP_USER` y `SMTP_PASSWORD` en `backend/.env`. Usa el puerto 587 con STARTTLS o el 465 con TLS directo, según el proveedor. Si falla el envío, el panel ofrece el enlace para copiarlo.
+
+`APP_URL` define el sitio que abrirá la persona invitada. En local puede apuntar a `http://localhost:5173`. En un sitio público usa una URL HTTPS y redirige HTTP a HTTPS en Nginx antes de activar esta función.
+
 ## Rutas de la API
 
 | Método y ruta | Acceso | Operación |
@@ -57,6 +67,9 @@ Usa un correo que aún no esté registrado. En el registro y el login se envían
 | `GET /api/health` | Público | Comprueba el estado de la API. |
 | `POST /api/auth/register` | Público | Registra una cuenta de usuario. |
 | `POST /api/auth/login` | Público | Inicia sesión y devuelve un JWT. |
+| `POST /api/auth/activar` | Con enlace válido | Establece la contraseña y activa la cuenta administradora. |
+| `GET /api/usuarios` | Admin | Consulta las cuentas y sus invitaciones. |
+| `POST /api/usuarios/invitaciones` | Admin | Genera un enlace de activación para el correo indicado. |
 | `GET /api/tramites` | Público | Lista fichas. Acepta `municipio` y `dependencia` por separado o juntos. |
 | `GET /api/tramites/catalogos` | Público | Devuelve las opciones de municipio y dependencia. |
 | `GET /api/tramites/:id` | Público | Consulta una ficha. |
