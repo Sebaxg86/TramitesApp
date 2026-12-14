@@ -4,8 +4,11 @@ const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const usuarioSchema = new mongoose.Schema({
   correo: { type: String, required: true, trim: true, lowercase: true, unique: true },
-  passwordHash: { type: String, required: true, select: false },
+  passwordHash: { type: String, select: false },
   rol: { type: String, enum: ['usuario', 'admin'], default: 'usuario', required: true },
+  invitacionHash: { type: String, select: false, unique: true, sparse: true },
+  invitacionVence: Date,
+  versionSesion: { type: Number, default: 0 },
 }, { timestamps: true, versionKey: false });
 
 export const Usuario = mongoose.model('Usuario', usuarioSchema);

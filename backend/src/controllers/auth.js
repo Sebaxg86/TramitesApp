@@ -32,11 +32,11 @@ export async function iniciarSesion(req, res) {
   }
 
   const usuario = await Usuario.findOne({ correo: correoNormalizado }).select('+passwordHash');
-  if (!usuario || !(await bcrypt.compare(password, usuario.passwordHash))) {
+  if (!usuario?.passwordHash || !(await bcrypt.compare(password, usuario.passwordHash))) {
     throw new ErrorHttp(401, 'Correo o contraseña incorrectos.');
   }
 
-  const token = jwt.sign({}, process.env.JWT_SECRET, {
+  const token = jwt.sign({ version: usuario.versionSesion }, process.env.JWT_SECRET, {
     algorithm: 'HS256',
     subject: usuario.id,
     expiresIn: '2h',

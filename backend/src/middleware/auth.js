@@ -21,7 +21,9 @@ export async function autenticar(req, _res, next) {
 
   // --- Consultar el rol vigente antes de autorizar la operación. ---
   const usuario = await Usuario.findById(datos.sub);
-  if (!usuario) throw new ErrorHttp(401, 'La sesión no es válida.');
+  if (!usuario || (datos.version ?? 0) !== usuario.versionSesion) {
+    throw new ErrorHttp(401, 'La sesión no es válida.');
+  }
 
   req.usuario = usuario;
   next();
