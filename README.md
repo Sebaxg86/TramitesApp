@@ -1,6 +1,8 @@
 # Guía de trámites municipales
 
-Proyecto 16 de Full Stack I. El catálogo permite consultar fichas de trámites, filtrarlas por municipio y dependencia y ver sus requisitos y costo en pesos mexicanos.
+Proyecto 16 de Full Stack I · Equipo E · Entrega individual de Sebastian Chairez.
+
+El catálogo permite consultar fichas de trámites, filtrarlas por municipio y dependencia y ver sus requisitos y costo en pesos mexicanos.
 
 ## Backend en local
 
@@ -264,7 +266,7 @@ curl -fsS --connect-to 129.213.135.71:443:127.0.0.1:8443 https://129.213.135.71/
 
 Las cuentas son `demo.usuario@example.test` y `demo.admin@example.test`. Las contraseñas se entregan por privado. Las fichas precargadas son ficticias y sirven para mostrar los filtros, el detalle y las operaciones de cada rol.
 
-Entrega individual de Sebastian Chairez. Backend, frontend, integración y despliegue.
+Sebastian Chairez cubrió backend, frontend, integración y despliegue.
 
 ## Fotografía
 
