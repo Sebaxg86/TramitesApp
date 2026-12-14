@@ -198,3 +198,26 @@ svg { flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ========= G E S T I Ó N  D E  U S U A R I O S ========= */
+.etiqueta-admin { color: var(--guinda); background: #f4e8ed; }
+.nota-invitacion { margin-top: 16px; line-height: 1.6; text-align: center; }
+.usuarios-panel { padding: 23px; margin-bottom: 18px; }
+.usuarios-panel h2 { display: flex; align-items: center; gap: 9px; color: var(--guinda); font-size: 1.16rem; }
+.usuarios-panel > p, .invitacion-resultado > p { margin-top: 9px; color: var(--suave); font-size: .83rem; line-height: 1.5; overflow-wrap: anywhere; }
+.form-invitacion { display: flex; align-items: flex-end; gap: 11px; margin-top: 16px; }
+.form-invitacion .campo { flex: 1; }
+.invitacion-resultado { border: 1px solid #bad8c9; border-radius: 9px; padding: 13px; margin-top: 15px; background: #edf5ee; }
+.invitacion-resultado > p { margin-top: 0; }
+.tabla-contenedor { margin-top: 14px; overflow-x: auto; }
+.tabla-usuarios { width: 100%; border-collapse: collapse; text-align: left; font-size: .84rem; }
+.tabla-usuarios th, .tabla-usuarios td { padding: 13px 9px; border-bottom: 1px solid var(--borde); }
+.tabla-usuarios th { color: var(--suave); font-size: .75rem; font-weight: 710; }
+.tabla-usuarios tr:last-child td { border-bottom: 0; }
+.tabla-usuarios .boton { min-height: 34px; padding: 6px 9px; }
+
+@media (max-width: 525px) {
+  .cabecera-acciones .etiqueta-admin { display: none; }
+  .form-invitacion { align-items: stretch; flex-direction: column; }
+}
+/* ====================================================== */

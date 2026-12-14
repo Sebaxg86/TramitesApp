@@ -14,10 +14,10 @@ export function Cuenta({ registro = false }) {
   const [visible, setVisible] = useState(false);
   const [pendiente, setPendiente] = useState(false);
   const [error, setError] = useState('');
-  const destino = state?.volverA ?? '/tramites';
+  const destino = state?.volverA;
   const titulo = registro ? 'Crear cuenta' : 'Iniciar sesión';
 
-  if (sesion) return <Navigate to={destino} replace />;
+  if (sesion) return <Navigate to={destino ?? (sesion.usuario.rol === 'admin' ? '/usuarios' : '/tramites')} replace />;
 
   async function enviar(evento) {
     evento.preventDefault();
@@ -33,8 +33,9 @@ export function Cuenta({ registro = false }) {
         await api('/auth/register', { metodo: 'POST', datos: { correo, password } });
         navegar('/login', { replace: true, state: { volverA: destino, correo, mensaje: 'Tu cuenta está lista. Inicia sesión para continuar.' } });
       } else {
-        iniciar(await api('/auth/login', { metodo: 'POST', datos: { correo, password } }));
-        navegar(destino, { replace: true });
+        const cuenta = await api('/auth/login', { metodo: 'POST', datos: { correo, password } });
+        iniciar(cuenta);
+        navegar(destino ?? (cuenta.usuario.rol === 'admin' ? '/usuarios' : '/tramites'), { replace: true });
       }
     } catch (fallo) {
       setError(fallo.message);
@@ -77,6 +78,7 @@ export function Cuenta({ registro = false }) {
           {registro ? '¿Ya tienes cuenta?' : '¿Aún no tienes cuenta?'}{' '}
           <Link to={registro ? '/login' : '/registro'} state={{ volverA: destino }}>{registro ? 'Inicia sesión' : 'Regístrate'}</Link>
         </p>
+        {!registro && <p className="ayuda nota-invitacion">Si recibiste una invitación de administrador, abre su enlace para elegir tu contraseña.</p>}
       </section>
     </div>
   );

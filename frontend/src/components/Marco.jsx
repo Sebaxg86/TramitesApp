@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Landmark, LogIn, LogOut, Plus } from 'lucide-react';
+import { Landmark, LogIn, LogOut, Plus, ShieldCheck } from 'lucide-react';
 import { useSesion } from './Sesion.jsx';
 
 // ========= NAVEGACIÓN Y PIE DE PÁGINA =========
 export function Marco({ children }) {
   const { sesion, cerrar } = useSesion();
+  const admin = sesion?.usuario.rol === 'admin';
   const { pathname } = useLocation();
   const contenido = useRef(null);
   const rutaAnterior = useRef(pathname);
@@ -29,10 +30,12 @@ export function Marco({ children }) {
           <nav className="navegacion" aria-label="Navegación principal">
             <NavLink to="/" end>Inicio</NavLink>
             <NavLink to="/tramites">Directorio</NavLink>
+            {admin && <NavLink to="/usuarios">Usuarios</NavLink>}
           </nav>
           <div className="cabecera-acciones">
             {sesion ? (
               <>
+                {admin && <span className="etiqueta etiqueta-admin"><ShieldCheck size={14} /> Admin</span>}
                 <Link className="boton boton-primario" to="/tramites/nuevo"><Plus size={17} /> Nuevo trámite</Link>
                 <button className="boton boton-icono" type="button" onClick={cerrar} aria-label="Cerrar sesión" title="Cerrar sesión">
                   <LogOut size={19} aria-hidden="true" />

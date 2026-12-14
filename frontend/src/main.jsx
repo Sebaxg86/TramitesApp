@@ -11,6 +11,8 @@ import { Detalle } from './pages/Detalle.jsx';
 import { FormularioTramite } from './pages/FormularioTramite.jsx';
 import { Cuenta } from './pages/Cuenta.jsx';
 import { NoEncontrado } from './pages/NoEncontrado.jsx';
+import { Usuarios } from './pages/Usuarios.jsx';
+import { ActivarCuenta } from './pages/ActivarCuenta.jsx';
 
 // ========= RUTAS DE LA APLICACIÓN =========
 function Aplicacion() {
@@ -26,6 +28,8 @@ function Aplicacion() {
             <Route path="tramites/:id/editar" element={<RequiereSesion admin><FormularioTramite /></RequiereSesion>} />
             <Route path="login" element={<Cuenta />} />
             <Route path="registro" element={<Cuenta registro />} />
+            <Route path="usuarios" element={<RequiereSesion admin><Usuarios /></RequiereSesion>} />
+            <Route path="activar-cuenta" element={<ActivarCuenta />} />
             <Route path="*" element={<NoEncontrado />} />
           </Routes>
         </Marco>

@@ -2,23 +2,23 @@ import { useEffect, useState } from 'react';
 import { api } from './api.js';
 
 // ========= CONSULTAR CON CANCELACIÓN =========
-export function useConsulta(ruta) {
+export function useConsulta(ruta, token) {
   const [intento, setIntento] = useState(0);
   const [respuesta, setRespuesta] = useState(null);
-  const vigente = respuesta?.ruta === ruta && respuesta.intento === intento;
+  const vigente = respuesta && respuesta.ruta === ruta && respuesta.token === token && respuesta.intento === intento;
 
   useEffect(() => {
     if (!ruta) return;
 
     const controlador = new AbortController();
-    api(ruta, { signal: controlador.signal })
-      .then((datos) => setRespuesta({ ruta, intento, datos }))
+    api(ruta, { token, signal: controlador.signal })
+      .then((datos) => setRespuesta({ ruta, token, intento, datos }))
       .catch((error) => {
-        if (!controlador.signal.aborted) setRespuesta({ ruta, intento, error });
+        if (!controlador.signal.aborted) setRespuesta({ ruta, token, intento, error });
       });
 
     return () => controlador.abort();
-  }, [ruta, intento]);
+  }, [ruta, token, intento]);
 
   return {
     datos: vigente ? respuesta.datos : null,
